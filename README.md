@@ -105,14 +105,14 @@ Appointment booking platform with separate member, provider and admin workflows.
 <!-- RECENT_PRS:START -->
 | Repository | Pull request | Status | Opened |
 |---|---|---|---|
-| [spiffe/spike](https://github.com/spiffe/spike) | [fix(spike): make --help and --version work without a SPIFFE agent](https://github.com/spiffe/spike/pull/314) | 🟢 Open | Dec 15, 2026 |
-| [spiffe/spike](https://github.com/spiffe/spike) | [test: match Pilot error casing per specs/pilot-failure-semantics.md](https://github.com/spiffe/spike/pull/313) | 🟢 Open | Dec 15, 2026 |
-| [spiffe/spike](https://github.com/spiffe/spike) | [test(integration): cover secret versioning, undelete, and listing (#35)](https://github.com/spiffe/spike/pull/311) | 🟢 Open | Dec 15, 2026 |
-| [vimbrel/sdk-core](https://github.com/vimbrel/sdk-core) | [chore: migrate to Release Please and prepare 0.2.0 release](https://github.com/vimbrel/sdk-core/pull/9) | 🟣 Merged | Oct 25, 2026 |
-| [vimbrel/sdk-node](https://github.com/vimbrel/sdk-node) | [chore: prepare release tooling for Release Please](https://github.com/vimbrel/sdk-node/pull/7) | 🟣 Merged | Oct 07, 2026 |
-| [vimbrel/sdk-express](https://github.com/vimbrel/sdk-express) | [chore: add Release Please config and release runbook](https://github.com/vimbrel/sdk-express/pull/9) | 🟣 Merged | Oct 07, 2026 |
-| [vimbrel/sdk-core](https://github.com/vimbrel/sdk-core) | [fix: address review findings in verify-package (follow-up to #7)](https://github.com/vimbrel/sdk-core/pull/8) | 🟣 Merged | Oct 07, 2026 |
-| [vimbrel/sdk-express](https://github.com/vimbrel/sdk-express) | [Validate packed Express consumers and add bounded shutdown (release readiness)](https://github.com/vimbrel/sdk-express/pull/8) | 🟣 Merged | Oct 07, 2026 |
+| [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [chore: version packages](https://github.com/promptsurface/sdk-mcp/pull/8) | 🟣 Merged | Dec 17, 2026 |
+| [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [chore: version packages](https://github.com/promptsurface/sdk-express/pull/11) | 🟣 Merged | Dec 17, 2026 |
+| [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [chore: version packages](https://github.com/promptsurface/sdk-node/pull/9) | 🟣 Merged | Dec 17, 2026 |
+| [promptsurface/sdk-core](https://github.com/promptsurface/sdk-core) | [chore: version packages](https://github.com/promptsurface/sdk-core/pull/12) | 🟣 Merged | Dec 17, 2026 |
+| [promptsurface/sdk-core](https://github.com/promptsurface/sdk-core) | [ci: grant release workflow write access for the version PR](https://github.com/promptsurface/sdk-core/pull/11) | 🟣 Merged | Dec 17, 2026 |
+| [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [feat!: rename to @promptsurface/express](https://github.com/promptsurface/sdk-express/pull/10) | 🟣 Merged | Dec 17, 2026 |
+| [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [feat!: rename to @promptsurface/mcp](https://github.com/promptsurface/sdk-mcp/pull/7) | 🟣 Merged | Dec 17, 2026 |
+| [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [feat!: rename to @promptsurface/node](https://github.com/promptsurface/sdk-node/pull/8) | 🟣 Merged | Dec 17, 2026 |
 <!-- RECENT_PRS:END -->
 
 #### Commits
@@ -120,12 +120,12 @@ Appointment booking platform with separate member, provider and admin workflows.
 <!-- RECENT_COMMITS:START -->
 | Repository | Commit | Date |
 |---|---|---|
-| [degerahmet/FastAPI-React-Starter-Kit](https://github.com/degerahmet/FastAPI-React-Starter-Kit) | [`68c5f0e`](https://github.com/degerahmet/FastAPI-React-Starter-Kit/commit/68c5f0e15bb8164ff34a1543a64d1514a1515cdb) fix: update CI badge links and quickstart instructions in README | Dec 17, 2026 |
-| [degerahmet/FastAPI-React-Starter-Kit](https://github.com/degerahmet/FastAPI-React-Starter-Kit) | [`5791293`](https://github.com/degerahmet/FastAPI-React-Starter-Kit/commit/57912935d0029d383426d645ec4d7e5842f1a6ec) fix: update README with correct GitHub username in CI badge and quick… | Dec 17, 2026 |
-| [degerahmet/FastAPI-React-Starter-Kit](https://github.com/degerahmet/FastAPI-React-Starter-Kit) | [`27816de`](https://github.com/degerahmet/FastAPI-React-Starter-Kit/commit/27816de917ee0e3dad12e6048bd997443ac96dea) feat: add authentication and item management features | Dec 17, 2026 |
-| [degerahmet/degerahmet.github.io](https://github.com/degerahmet/degerahmet.github.io) | [`759c989`](https://github.com/degerahmet/degerahmet.github.io/commit/759c9893024dde8715a039171e4f8368ae86c300) Add in-memory virtual filesystem and terminal engine | Dec 17, 2026 |
-| [vimbrel/sdk-core](https://github.com/vimbrel/sdk-core) | [`2e5b55c`](https://github.com/vimbrel/sdk-core/commit/2e5b55cc55f4cb7402b2c3f5b8d9556d9d62ab7f) Bump version from 0.1.0 to 0.1.1 | Oct 08, 2026 |
-| [vimbrel/sdk-express](https://github.com/vimbrel/sdk-express) | [`8f9f833`](https://github.com/vimbrel/sdk-express/commit/8f9f833ebc21f8b3fc13a46d15d52042c347aefa) Bump version from 0.1.0 to 0.1.1 | Oct 08, 2026 |
+| [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [`dc3f76d`](https://github.com/promptsurface/sdk-express/commit/dc3f76dd6ef204f5a703444d488ef75c685d366b) chore: version packages (#11) | Dec 17, 2026 |
+| [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [`3e0d88e`](https://github.com/promptsurface/sdk-mcp/commit/3e0d88ed72c415504b0ecbf58f4609b3c4830427) chore: version packages (#8) | Dec 17, 2026 |
+| [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [`44ba9be`](https://github.com/promptsurface/sdk-express/commit/44ba9be4fdd1433a0ad8416e9b19475495742b41) feat!: rename to @promptsurface/express (#10) | Dec 17, 2026 |
+| [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [`3f3a3c3`](https://github.com/promptsurface/sdk-mcp/commit/3f3a3c3ca3f789eeda270672bde99ca95aa204aa) feat!: rename to @promptsurface/mcp (#7) | Dec 17, 2026 |
+| [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [`0ff909b`](https://github.com/promptsurface/sdk-node/commit/0ff909bc49ae5fdca51fcd24c8bd54c3544ebe52) chore: version packages (#9) | Dec 17, 2026 |
+| [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [`1aa4825`](https://github.com/promptsurface/sdk-node/commit/1aa482541b29b1b681275b6dbb793f0ebe3dec7b) feat!: rename to @promptsurface/node (#8) | Dec 17, 2026 |
 <!-- RECENT_COMMITS:END -->
 
 ## ✍️ Latest writing
