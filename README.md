@@ -120,12 +120,12 @@ Appointment booking platform with separate member, provider and admin workflows.
 <!-- RECENT_COMMITS:START -->
 | Repository | Commit | Date |
 |---|---|---|
+| [degerahmet/FastAPI-React-Starter-Kit](https://github.com/degerahmet/FastAPI-React-Starter-Kit) | [`68c5f0e`](https://github.com/degerahmet/FastAPI-React-Starter-Kit/commit/68c5f0e15bb8164ff34a1543a64d1514a1515cdb) fix: update CI badge links and quickstart instructions in README | Dec 17, 2026 |
+| [degerahmet/FastAPI-React-Starter-Kit](https://github.com/degerahmet/FastAPI-React-Starter-Kit) | [`5791293`](https://github.com/degerahmet/FastAPI-React-Starter-Kit/commit/57912935d0029d383426d645ec4d7e5842f1a6ec) fix: update README with correct GitHub username in CI badge and quick… | Dec 17, 2026 |
+| [degerahmet/FastAPI-React-Starter-Kit](https://github.com/degerahmet/FastAPI-React-Starter-Kit) | [`27816de`](https://github.com/degerahmet/FastAPI-React-Starter-Kit/commit/27816de917ee0e3dad12e6048bd997443ac96dea) feat: add authentication and item management features | Dec 17, 2026 |
+| [degerahmet/degerahmet.github.io](https://github.com/degerahmet/degerahmet.github.io) | [`759c989`](https://github.com/degerahmet/degerahmet.github.io/commit/759c9893024dde8715a039171e4f8368ae86c300) Add in-memory virtual filesystem and terminal engine | Dec 17, 2026 |
 | [vimbrel/sdk-core](https://github.com/vimbrel/sdk-core) | [`2e5b55c`](https://github.com/vimbrel/sdk-core/commit/2e5b55cc55f4cb7402b2c3f5b8d9556d9d62ab7f) Bump version from 0.1.0 to 0.1.1 | Oct 08, 2026 |
 | [vimbrel/sdk-express](https://github.com/vimbrel/sdk-express) | [`8f9f833`](https://github.com/vimbrel/sdk-express/commit/8f9f833ebc21f8b3fc13a46d15d52042c347aefa) Bump version from 0.1.0 to 0.1.1 | Oct 08, 2026 |
-| [vimbrel/sdk-express](https://github.com/vimbrel/sdk-express) | [`df8a4d6`](https://github.com/vimbrel/sdk-express/commit/df8a4d67666592deaee307e8d6ecc264af2c49f2) Add repository-scoped SDK cloud automation | Oct 07, 2026 |
-| [vimbrel/sdk-mcp](https://github.com/vimbrel/sdk-mcp) | [`b239c4f`](https://github.com/vimbrel/sdk-mcp/commit/b239c4f98dac2a7e6719b808a2b0be4b758064fb) Enhance Vitest configuration to exclude GitHub scripts from test suit… | Oct 07, 2026 |
-| [vimbrel/sdk-express](https://github.com/vimbrel/sdk-express) | [`92f4260`](https://github.com/vimbrel/sdk-express/commit/92f42609c6c362736a2c9e0522085635af647623) fix: include default exclusions in vitest configuration | Oct 07, 2026 |
-| [vimbrel/sdk-node](https://github.com/vimbrel/sdk-node) | [`39a8bcc`](https://github.com/vimbrel/sdk-node/commit/39a8bccdfcf1f915d49e905452e98c93fcff657e) Add exclusion for .github scripts in Vitest configuration | Oct 07, 2026 |
 <!-- RECENT_COMMITS:END -->
 
 ## ✍️ Latest writing
