@@ -1,0 +1,30 @@
+{
+  "name": "promptsurface-ad",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "remotion studio",
+    "sync": "node scripts/sync-narration.mjs",
+    "stills": "node scripts/preview-stills.mjs",
+    "render": "npm run sync && remotion render PromptSurfaceAd16x9 out/promptsurface-ad-16x9.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track",
+    "render:vertical": "npm run sync && remotion render PromptSurfaceAd9x16 out/promptsurface-ad-9x16.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.550",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/fonts": "^4.0.550",
+    "@remotion/media-utils": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "geist": "^1.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}
