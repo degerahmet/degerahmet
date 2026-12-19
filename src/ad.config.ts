@@ -69,6 +69,8 @@ export const adConfig = {
   audio: {
     narration: 'narration.wav',
     narrationVolume: 1,
+    /** Narration starts this many seconds into the video, so the first shot can land first. */
+    narrationOffsetSeconds: 0.8,
     /** Optional. Skipped if public/music.mp3 does not exist. */
     music: 'music.mp3',
     musicVolume: 0.07,
@@ -88,6 +90,8 @@ export const adConfig = {
     /** Phrases switch with a short fade; small gaps between sentences hide the caption. */
     fadeFrames: 5,
     holdAfterSentenceSeconds: 0.25,
+    /** Captions appear this much before the word, so they are fully visible as it is spoken. */
+    leadSeconds: 0.1,
   },
 
   sentences: [

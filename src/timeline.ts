@@ -29,6 +29,7 @@ export type Timeline = {
   speech: Span[];
   clips: Record<ClipKey, ClipInfo>;
   hasNarration: boolean;
+  narrationFrom: number;
   hasMusic: boolean;
 };
 
@@ -36,10 +37,12 @@ export function buildTimeline(manifest: Manifest, config: AdConfig = adConfig): 
   const fps = config.video.fps;
   const f = (s: number) => Math.round(s * fps);
 
+  // Detected times are relative to the narration file, which starts at narrationOffsetSeconds.
+  const offset = manifest.narration.exists ? config.audio.narrationOffsetSeconds : 0;
   const secs: Record<string, { start: number; end: number }> = {};
   for (const s of config.sentences) {
-    const detected = manifest.narration.sentences[s.id];
-    const base = detected ?? { start: s.fallback[0], end: s.fallback[1] };
+    const detected = manifest.narration.exists ? manifest.narration.sentences[s.id] : undefined;
+    const base = detected ? { start: detected.start + offset, end: detected.end + offset } : { start: s.fallback[0], end: s.fallback[1] };
     const o = (config.timingOverrides as Record<string, [number, number] | undefined>)[s.id];
     secs[s.id] = o ? { start: o[0], end: o[1] } : base;
   }
@@ -48,7 +51,7 @@ export function buildTimeline(manifest: Manifest, config: AdConfig = adConfig): 
   ) as Record<SentenceId, Span>;
 
   const lastEnd = Math.max(...Object.values(secs).map((t) => t.end));
-  const totalSeconds = Math.max(config.video.targetSeconds, lastEnd + config.video.tailSeconds, manifest.narration.duration ?? 0);
+  const totalSeconds = Math.max(config.video.targetSeconds, lastEnd + config.video.tailSeconds, (manifest.narration.duration ?? 0) + offset);
   const totalFrames = Math.ceil(totalSeconds * fps);
 
   // Scenes cut in slightly before their first sentence. First scene starts at 0.
@@ -74,9 +77,10 @@ export function buildTimeline(manifest: Manifest, config: AdConfig = adConfig): 
   }
   config.sentences.forEach((s, i) => {
     if (!config.captions.enabled || hidden.has(s.id)) return;
-    const span = sentences[s.id];
+    const lead = f(config.captions.leadSeconds);
+    const span = { from: Math.max(0, sentences[s.id].from - lead), to: sentences[s.id].to };
     const next = config.sentences[i + 1];
-    const limit = next ? sentences[next.id].from : totalFrames;
+    const limit = next ? Math.max(0, sentences[next.id].from - lead) : totalFrames;
     const end = Math.min(limit, span.to + f(config.captions.holdAfterSentenceSeconds));
     const weights = s.captions.map((c) => c.length);
     const total = weights.reduce((a, b) => a + b, 0);
@@ -90,7 +94,7 @@ export function buildTimeline(manifest: Manifest, config: AdConfig = adConfig): 
   });
 
   const speech: Span[] = manifest.narration.exists && manifest.narration.speech.length
-    ? manifest.narration.speech.map(([a, b]) => ({ from: f(a), to: f(b) }))
+    ? manifest.narration.speech.map(([a, b]) => ({ from: f(a + offset), to: f(b + offset) }))
     : Object.values(sentences);
 
   return {
@@ -103,6 +107,7 @@ export function buildTimeline(manifest: Manifest, config: AdConfig = adConfig): 
     speech,
     clips: manifest.clips as Record<ClipKey, ClipInfo>,
     hasNarration: manifest.narration.exists,
+    narrationFrom: f(offset),
     hasMusic: manifest.music.exists,
   };
 }

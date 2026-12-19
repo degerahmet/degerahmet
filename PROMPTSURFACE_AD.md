@@ -23,7 +23,7 @@ On-screen text must not contain em or en dashes; `sync` and `stills` fail if it 
 
 | File | Status |
 | --- | --- |
-| `public/narration.wav` | Master timeline. Until it exists, the fallback timings in the config are used. |
+| `public/narration.wav` | Master timeline (33.6s read by Marcus). Starts `audio.narrationOffsetSeconds` (0.8s) into the video. |
 | `public/clips/chatgpt-competitor.mp4` | Not included: renders as a placeholder card with the file name. |
 | `public/clips/*.mp4` (other five) | Recorded from the PromptSurface app and site with `scripts/record-clips.mjs`. |
 | `public/music.mp3` | Optional ambient bed, ducked under speech. Skipped when missing. |

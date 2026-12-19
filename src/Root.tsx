@@ -8,7 +8,7 @@ import { buildTimeline, type Manifest } from './timeline.ts';
 loadFont({ family: 'Geist', url: staticFile('fonts/Geist-Regular.woff2'), weight: '400' });
 loadFont({ family: 'Geist', url: staticFile('fonts/Geist-Medium.woff2'), weight: '500' });
 
-const timeline = buildTimeline(manifest as Manifest);
+const timeline = buildTimeline(manifest as unknown as Manifest);
 const { fps, landscape, portrait } = adConfig.video;
 
 export const Root: React.FC = () => (

@@ -47,7 +47,11 @@ export const PromptSurfaceAd: React.FC<AdProps> = ({ timeline }) => (
         );
       })}
       <Captions />
-      {timeline.hasNarration ? <Audio src={staticFile(adConfig.audio.narration)} volume={adConfig.audio.narrationVolume} /> : null}
+      {timeline.hasNarration ? (
+        <Sequence name="narration" from={timeline.narrationFrom} layout="none">
+          <Audio src={staticFile(adConfig.audio.narration)} volume={adConfig.audio.narrationVolume} />
+        </Sequence>
+      ) : null}
       {timeline.hasMusic ? <Music timeline={timeline} /> : null}
       <LayoutGuard />
     </AbsoluteFill>
