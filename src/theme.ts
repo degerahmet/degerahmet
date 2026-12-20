@@ -13,12 +13,19 @@ export const useTimeline = () => {
   return t;
 };
 
+export type Box = { x: number; y: number; w: number; h: number };
 export type Layout = {
   W: number;
   H: number;
   portrait: boolean;
-  /** Browser frame geometry (content area excludes the top bar). */
-  frame: { x: number; y: number; w: number; barH: number; contentH: number; aspect: number };
+  /** Outer box of the device (browser window in 16:9, phone in 9:16). */
+  device: Box & { radius: number };
+  /** Screen area inside the device, relative to the device box. */
+  screen: Box & { radius: number };
+  /** Browser top bar height (16:9 only). */
+  barH: number;
+  /** Top of the step chip. */
+  chipY: number;
   captionBottom: number;
   captionSize: number;
 };
@@ -28,17 +35,18 @@ export function useLayout(): Layout {
   const { width: W, height: H } = useVideoConfig();
   const portrait = H > W;
   if (!portrait) {
-    const w = 1360;
-    const aspect = 1.6; // matches the 16:10 captures; clips are shown uncropped
-    const barH = 40;
-    const contentH = Math.round(w / aspect);
-    return { W, H, portrait, frame: { x: (W - w) / 2, y: 52, w, barH, contentH, aspect }, captionBottom: 46, captionSize: 38 };
+    const w = 1312;
+    const barH = 38;
+    const contentH = Math.round(w / 1.6); // the 16:10 desktop captures, uncropped
+    const device = { x: (W - w) / 2, y: 76, w, h: barH + contentH, radius: 16 };
+    return { W, H, portrait, device, screen: { x: 0, y: barH, w, h: contentH, radius: 0 }, barH, chipY: 22, captionBottom: 30, captionSize: 36 };
   }
-  const w = 960;
-  const aspect = 0.8; // 4:5 window, clips are cover-cropped around their portraitFocus
-  const barH = 44;
-  const contentH = Math.round(w / aspect);
-  return { W, H, portrait, frame: { x: (W - w) / 2, y: 250, w, barH, contentH, aspect }, captionBottom: 230, captionSize: 46 };
+  // Phone: the 390x844 mobile captures, uncropped.
+  const sw = 690;
+  const sh = Math.round(sw * (844 / 390));
+  const bezel = 14;
+  const device = { x: (W - sw - 2 * bezel) / 2, y: 196, w: sw + 2 * bezel, h: sh + 2 * bezel, radius: 76 };
+  return { W, H, portrait, device, screen: { x: bezel, y: bezel, w: sw, h: sh, radius: 62 }, barH: 0, chipY: 108, captionBottom: 64, captionSize: 44 };
 }
 
 /** Fast ease-out spring with no overshoot, sized for 6 to 12 frame moves. */
@@ -47,3 +55,7 @@ export function useEnter(delay = 0, frames = adConfig.video.enterFrames) {
   return (frame: number) =>
     spring({ frame: frame - delay, fps, durationInFrames: frames, config: { damping: 200, stiffness: 260, mass: 0.6 } });
 }
+
+export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const easeOut = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);

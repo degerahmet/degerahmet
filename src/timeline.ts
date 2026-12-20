@@ -1,66 +1,131 @@
 // Pure timeline math shared by the compositions and the preview script.
-// Converts config + manifest (detected narration timings) into frame numbers.
-import { adConfig, SCENE_ORDER, type AdConfig, type ClipKey, type SceneKey, type SentenceId } from './ad.config.ts';
+// Turns config + manifest (detected narration timings, clip sidecars) into frame numbers.
+import {
+  adConfig, DEMO_SCENES, SCENE_ORDER,
+  type AdConfig, type ClipPoint, type ClipSlice, type DemoSceneKey, type SceneKey, type SentenceId,
+} from './ad.config.ts';
 
-export type ClipInfo = { exists: boolean; duration?: number; width?: number | null; height?: number | null };
+export type Word = { text: string; start: number; end: number };
+export type CameraKey = { f: number; zoom: number; x: number; y: number; dur: number };
+export type ClipMeta = {
+  exists: true;
+  duration: number;
+  width: number | null;
+  height: number | null;
+  frames: number | null;
+  device: 'desktop' | 'mobile';
+  cursor: ([number, number] | null)[];
+  clicks: { f: number; x: number; y: number }[];
+  camera: CameraKey[];
+  marks: Record<string, number>;
+};
 export type Manifest = {
   narration: {
     exists: boolean;
-    source: 'silencedetect' | 'fallback';
+    source: string;
     duration: number | null;
-    sentences: Record<string, { start: number; end: number }>;
-    speech: [number, number][];
+    sentences: Record<string, { start: number; end: number; words: Word[] }>;
   };
-  music: { exists: boolean };
-  clips: Record<string, ClipInfo>;
+  audio: { music: boolean; click: boolean; whoosh: boolean };
+  clips: Record<string, ClipMeta | { exists: false }>;
 };
 
 export type Span = { from: number; to: number };
 export type SceneSpan = { key: SceneKey; from: number; duration: number };
-export type CaptionCue = { text: string; from: number; to: number; sentence: SentenceId };
+export type WordSpan = { text: string; from: number; to: number };
+export type SentenceSpan = Span & {
+  id: SentenceId;
+  words: WordSpan[];
+  /** Cut of the narration file (seconds) and the frame where that cut starts playing. */
+  file: { start: number; end: number } | null;
+  audioFrom: number;
+};
+export type CaptionCue = { text: string; from: number; to: number; sentence: SentenceId; words: WordSpan[] };
+export type DemoPlan = {
+  clip: string;
+  meta: ClipMeta | null;
+  /** Piecewise-linear map from scene-local frame to clip frame: [[local, clip], ...]. */
+  knots: [number, number][];
+  /** Cursor presses shown in this scene: absolute video frame and clip-normalised point. */
+  clicks: { frame: number; x: number; y: number }[];
+};
 
 export type Timeline = {
   fps: number;
+  portrait: boolean;
   totalFrames: number;
-  sentences: Record<SentenceId, Span>;
+  sentences: Record<SentenceId, SentenceSpan>;
   scenes: SceneSpan[];
   sceneByKey: Record<SceneKey, SceneSpan>;
   captions: CaptionCue[];
   speech: Span[];
-  clips: Record<ClipKey, ClipInfo>;
+  demo: Record<DemoSceneKey, DemoPlan>;
   hasNarration: boolean;
-  narrationFrom: number;
-  hasMusic: boolean;
+  audio: Manifest['audio'];
 };
 
-export function buildTimeline(manifest: Manifest, config: AdConfig = adConfig): Timeline {
+/** Clip frame shown at a scene-local frame. Extrapolates past the ends at the edge rates. */
+export function clipFrameAt(knots: [number, number][], local: number, maxFrame = Infinity): number {
+  if (knots.length < 2) return 0;
+  let i = 0;
+  while (i < knots.length - 2 && local > knots[i + 1][0]) i++;
+  const [x0, y0] = knots[i];
+  const [x1, y1] = knots[i + 1];
+  const v = y0 + ((y1 - y0) * (local - x0)) / (x1 - x0 || 1);
+  return Math.max(0, Math.min(maxFrame, v));
+}
+
+/** Inverse of clipFrameAt: scene-local frame at which a clip frame is shown (or null). */
+function localFrameOf(knots: [number, number][], clip: number): number | null {
+  for (let i = 0; i < knots.length - 1; i++) {
+    const [x0, y0] = knots[i];
+    const [x1, y1] = knots[i + 1];
+    if (clip >= y0 && clip <= y1) return x0 + ((x1 - x0) * (clip - y0)) / (y1 - y0 || 1);
+  }
+  return null;
+}
+
+export function buildTimeline(manifest: Manifest, portrait: boolean, config: AdConfig = adConfig): Timeline {
   const fps = config.video.fps;
   const f = (s: number) => Math.round(s * fps);
+  const a = config.audio;
 
-  // Detected times are relative to the narration file, which starts at narrationOffsetSeconds.
-  const offset = manifest.narration.exists ? config.audio.narrationOffsetSeconds : 0;
-  const secs: Record<string, { start: number; end: number }> = {};
-  for (const s of config.sentences) {
-    const detected = manifest.narration.exists ? manifest.narration.sentences[s.id] : undefined;
-    const base = detected ? { start: detected.start + offset, end: detected.end + offset } : { start: s.fallback[0], end: s.fallback[1] };
-    const o = (config.timingOverrides as Record<string, [number, number] | undefined>)[s.id];
-    secs[s.id] = o ? { start: o[0], end: o[1] } : base;
-  }
-  const sentences = Object.fromEntries(
-    Object.entries(secs).map(([id, t]) => [id, { from: f(t.start), to: f(t.end) }]),
-  ) as Record<SentenceId, Span>;
-
-  const lastEnd = Math.max(...Object.values(secs).map((t) => t.end));
-  const totalSeconds = Math.max(config.video.targetSeconds, lastEnd + config.video.tailSeconds, (manifest.narration.duration ?? 0) + offset);
-  const totalFrames = Math.ceil(totalSeconds * fps);
-
-  // Scenes cut in slightly before their first sentence. First scene starts at 0.
-  const starts = SCENE_ORDER.map((key, i) => {
-    if (i === 0) return 0;
-    const first = config.scenes[key].sentences[0];
-    return Math.max(0, sentences[first].from - f(config.video.sceneLeadSeconds));
+  // ── sentences: detected (or estimated) words, placed at their `at` time ──
+  const fileSens = config.sentences.map((s) => manifest.narration.exists ? manifest.narration.sentences[s.id] : undefined);
+  const sentences = {} as Record<SentenceId, SentenceSpan>;
+  config.sentences.forEach((s, i) => {
+    const det = fileSens[i];
+    let words: Word[];
+    let start: number;
+    if (det) {
+      words = det.words;
+      start = det.start;
+    } else {
+      // No narration: about 15 characters a second.
+      const ws = s.spoken.split(/\s+/);
+      let t = 0;
+      words = ws.map((w) => ({ text: w, start: t, end: (t += (w.length + 1) / 15) }));
+      start = 0;
+    }
+    const wordSpans = words.map((w) => ({ text: w.text, from: f(s.at + w.start - start), to: f(s.at + w.end - start) }));
+    let file: SentenceSpan['file'] = null;
+    let audioFrom = f(s.at);
+    if (det) {
+      const prevEnd = fileSens[i - 1]?.end ?? 0;
+      const nextStart = fileSens[i + 1]?.start ?? manifest.narration.duration ?? det.end + 1;
+      const fs = Math.max((prevEnd + det.start) / 2, det.start - a.padBeforeSeconds, 0);
+      const fe = Math.min((det.end + nextStart) / 2, det.end + a.padAfterSeconds);
+      file = { start: fs, end: fe };
+      audioFrom = f(s.at - (det.start - fs));
+    }
+    sentences[s.id] = { id: s.id, from: wordSpans[0].from, to: wordSpans[wordSpans.length - 1].to, words: wordSpans, file, audioFrom };
   });
-  for (let i = 1; i < starts.length; i++) starts[i] = Math.max(starts[i], starts[i - 1] + 1);
+
+  const lastEnd = Math.max(...Object.values(sentences).map((s) => s.to));
+  const totalFrames = Math.max(f(config.video.targetSeconds), lastEnd + f(config.video.tailSeconds));
+
+  // ── scenes ──
+  const starts = SCENE_ORDER.map((k) => f(config.scenes[k].start));
   const scenes: SceneSpan[] = SCENE_ORDER.map((key, i) => ({
     key,
     from: starts[i],
@@ -68,52 +133,82 @@ export function buildTimeline(manifest: Manifest, config: AdConfig = adConfig): 
   }));
   const sceneByKey = Object.fromEntries(scenes.map((s) => [s.key, s])) as Record<SceneKey, SceneSpan>;
 
-  // Captions: phrases split each sentence by character share; the last phrase holds briefly.
+  // ── captions: phrases, words lit as spoken ──
   const captions: CaptionCue[] = [];
-  const hidden = new Set<SentenceId>();
-  for (const key of SCENE_ORDER) {
-    const sc = config.scenes[key] as { sentences: SentenceId[]; showCaptions?: boolean };
-    if (sc.showCaptions === false) sc.sentences.forEach((id) => hidden.add(id));
-  }
+  const lead = f(config.captions.leadSeconds);
+  const hidden = new Set<SentenceId>(config.scenes.hook.hideCaptions);
   config.sentences.forEach((s, i) => {
     if (!config.captions.enabled || hidden.has(s.id)) return;
-    const lead = f(config.captions.leadSeconds);
-    const span = { from: Math.max(0, sentences[s.id].from - lead), to: sentences[s.id].to };
+    const sp = sentences[s.id];
     const next = config.sentences[i + 1];
-    const limit = next ? Math.max(0, sentences[next.id].from - lead) : totalFrames;
-    const end = Math.min(limit, span.to + f(config.captions.holdAfterSentenceSeconds));
-    const weights = s.captions.map((c) => c.length);
-    const total = weights.reduce((a, b) => a + b, 0);
-    let acc = 0;
+    const limit = next ? sentences[next.id].from - lead : totalFrames;
+    const phraseWords = s.captions.map((c) => c.split(/\s+/).filter(Boolean));
+    const count = phraseWords.reduce((n, p) => n + p.length, 0);
+    let k = 0;
     s.captions.forEach((text, j) => {
-      const from = span.from + Math.round(((span.to - span.from) * acc) / total);
-      acc += weights[j];
-      const to = j === s.captions.length - 1 ? end : span.from + Math.round(((span.to - span.from) * acc) / total);
-      captions.push({ text, from, to, sentence: s.id });
+      let words: WordSpan[];
+      if (count === sp.words.length) {
+        words = phraseWords[j].map((w) => ({ ...sp.words[k++], text: w }));
+      } else {
+        // Caption wording differs from the spoken words: spread by length instead.
+        const share = (n: number) => sp.from + Math.round(((sp.to - sp.from) * n) / count);
+        const before = phraseWords.slice(0, j).reduce((n, p) => n + p.length, 0);
+        words = phraseWords[j].map((w, m) => ({ text: w, from: share(before + m), to: share(before + m + 1) }));
+      }
+      captions.push({ text, sentence: s.id, words, from: words[0].from - lead, to: words[words.length - 1].to });
+    });
+    // Each phrase stays until the next one of the sentence; the last holds briefly.
+    const own = captions.filter((c) => c.sentence === s.id);
+    own.forEach((c, j) => {
+      c.to = j + 1 < own.length ? own[j + 1].from : Math.min(limit, c.to + f(config.captions.holdAfterSentenceSeconds));
     });
   });
 
-  const speech: Span[] = manifest.narration.exists && manifest.narration.speech.length
-    ? manifest.narration.speech.map(([a, b]) => ({ from: f(a + offset), to: f(b + offset) }))
-    : Object.values(sentences);
+  const speech = Object.values(sentences).map((s) => ({ from: s.from, to: s.to }));
+
+  // ── demo scenes: which clip frames play when ──
+  const demo = {} as Record<DemoSceneKey, DemoPlan>;
+  for (const key of DEMO_SCENES) {
+    const slice = config.scenes[key].slice as ClipSlice;
+    const clip = portrait ? `${slice.clip}-m` : slice.clip;
+    const m = manifest.clips[clip];
+    const meta = m && m.exists ? (m as ClipMeta) : null;
+    const scene = sceneByKey[key];
+    const last = meta ? (meta.frames ?? Math.round(meta.duration * fps)) - 1 : 0;
+    const point = (p: ClipPoint, off = 0) => {
+      const base = typeof p === 'number' ? p : meta?.marks[p];
+      return base === undefined ? null : Math.max(0, Math.min(last, base + off));
+    };
+    const from = point(slice.from, slice.fromOffset) ?? 0;
+    const to = point(slice.to, slice.toOffset) ?? last;
+    const knots: [number, number][] = [[0, from]];
+    for (const s of slice.sync ?? []) {
+      const mark = point(s.mark);
+      const word = sentences[s.sentence].words.find((w) => w.text.replace(/[^\w]/g, '') === s.word);
+      if (mark === null || !word) continue;
+      const local = word.from - (s.lead ?? 0) - scene.from;
+      const [px, py] = knots[knots.length - 1];
+      if (local > px + 2 && local < scene.duration - 2 && mark > py && mark < to) knots.push([local, mark]);
+    }
+    knots.push([scene.duration, to]);
+    const clicks = (meta?.clicks ?? []).flatMap((c) => {
+      const local = localFrameOf(knots, c.f);
+      return local === null ? [] : [{ frame: scene.from + Math.round(local), x: c.x, y: c.y }];
+    });
+    demo[key] = { clip, meta, knots, clicks };
+  }
 
   return {
     fps,
+    portrait,
     totalFrames,
     sentences,
     scenes,
     sceneByKey,
     captions,
     speech,
-    clips: manifest.clips as Record<ClipKey, ClipInfo>,
+    demo,
     hasNarration: manifest.narration.exists,
-    narrationFrom: f(offset),
-    hasMusic: manifest.music.exists,
+    audio: manifest.audio,
   };
-}
-
-/** Frame (relative to a scene start) at which a sentence starts, plus a share of its length. */
-export function sentenceAt(t: Timeline, scene: SceneKey, id: SentenceId, share = 0): number {
-  const s = t.sentences[id];
-  return s.from + Math.round((s.to - s.from) * share) - t.sceneByKey[scene].from;
 }

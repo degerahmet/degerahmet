@@ -1,83 +1,105 @@
-import { AbsoluteFill, interpolate } from 'remotion';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { adConfig } from '../ad.config.ts';
-import { Background } from '../components/Background.tsx';
-import { BrowserFrame } from '../components/BrowserFrame.tsx';
-import { ClipView, useDefaultCamera, usePlayback } from '../components/ClipView.tsx';
+import { closeBeats } from '../beats.ts';
+import { Cursor, Ripple } from '../components/Cursor.tsx';
 import { Logo } from '../components/Logo.tsx';
-import { C, FONT, useEnter, useLayout } from '../theme.ts';
-import { useScene } from './hooks.ts';
+import { C, FONT, clamp01, easeInOut, useEnter, useLayout, useTimeline } from '../theme.ts';
 
-const cfg = adConfig.scenes.close;
-
-// 8. "Less guessing. More evidence. PromptSurface. Try it free for 14 days." Hero, then end card.
+/** "PromptSurface. Try it free for fourteen days." Logo, tagline, and a pressed trial button. */
 export const CloseScene: React.FC = () => {
-  const { frame, at } = useScene('close');
-  const L = useLayout();
+  const local = useCurrentFrame();
+  const t = useTimeline();
+  const { W, H, portrait } = useLayout();
+  const b = closeBeats(t);
+  const frame = b.start + local; // absolute
   const enter = useEnter();
-  const endAt = Math.max(6, at(cfg.endCardAt, 0) - 3);
-  const def = useDefaultCamera(cfg.clip);
-  const { rate } = usePlayback(cfg.clip, endAt);
-  const push = enter(frame);
-  const camera = { ...def, zoom: def.zoom * interpolate(frame, [0, endAt], [1, 1.08], { extrapolateRight: 'clamp' }) };
 
-  if (frame < endAt) {
-    return (
-      <AbsoluteFill>
-        <Background />
-        <BrowserFrame url={adConfig.clips[cfg.clip].url} style={{ transform: `scale(${1.02 - 0.02 * push})` }}>
-          <ClipView clip={cfg.clip} w={L.frame.w} h={L.frame.contentH} camera={camera} rate={rate} />
-        </BrowserFrame>
-      </AbsoluteFill>
-    );
-  }
+  const logoSize = portrait ? 92 : 96;
+  const cy = H / 2 - (portrait ? 120 : 70);
+  const tag = enter(frame - b.tagline);
+  const cta = enter(frame - b.cta);
+  const btnW = portrait ? 520 : 400;
+  const btnH = portrait ? 104 : 80;
+  const btnY = cy + logoSize * (portrait ? 2.6 : 2.1);
+  const pressed = frame >= b.click && frame < b.click + 6;
+  const done = frame >= b.click + 2;
 
-  const f = frame - endAt;
-  const urlP = enter(f - 10);
-  const pillP = enter(f - 16);
-  const trialAt = at('trial', 0) - endAt;
-  const pulse = enter(f - trialAt);
-  const pulseScale = 1 + 0.05 * Math.sin(Math.min(1, pulse) * Math.PI);
-  const logoSize = L.portrait ? 96 : 112;
+  // Cursor comes in from the lower right and presses the button.
+  const p = easeInOut(clamp01((frame - b.cursorIn) / Math.max(1, b.click - 2 - b.cursorIn)));
+  const tx = W / 2 + btnW * 0.18;
+  const ty = btnY + btnH * 0.55;
+  const curX = W * 0.86 + (tx - W * 0.86) * p;
+  const curY = H * 0.92 + (ty - H * 0.92) * p - Math.sin(Math.PI * p) * 40;
+
   return (
-    <AbsoluteFill>
-      <Background bloom={1.3} />
-      <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', flexDirection: 'column', gap: L.portrait ? 54 : 46, paddingBottom: L.portrait ? 160 : 70 }}>
-        <Logo size={logoSize} frame={f} />
-        <div
-          data-guard="end-url"
-          style={{
-            fontFamily: FONT,
-            fontWeight: 400,
-            fontSize: L.portrait ? 46 : 42,
-            letterSpacing: '-0.01em',
-            color: C.textMuted,
-            whiteSpace: 'nowrap',
-            opacity: urlP,
-            transform: `translateY(${(1 - urlP) * 14}px)`,
-          }}
-        >
-          {adConfig.brand.url}
-        </div>
-        <div
-          data-guard="end-pill"
-          style={{
-            fontFamily: FONT,
-            fontWeight: 500,
-            fontSize: L.portrait ? 40 : 34,
-            color: '#F4FBF8',
-            whiteSpace: 'nowrap',
-            padding: L.portrait ? '20px 40px' : '16px 34px',
-            borderRadius: 999,
-            background: `linear-gradient(180deg, ${C.success}, ${C.accent})`,
-            border: '1px solid rgba(255,255,255,0.14)',
-            boxShadow: `0 12px 40px ${C.accent}88, 0 0 ${30 + 30 * pulse}px ${C.success}${pulse > 0 ? '66' : '22'}`,
-            opacity: interpolate(pillP, [0, 0.5], [0, 1], { extrapolateRight: 'clamp' }),
-            transform: `translateY(${(1 - pillP) * 18}px) scale(${pulseScale})`,
-          }}
-        >
-          {adConfig.brand.trialLabel}
-        </div>
-      </AbsoluteFill>
+    <AbsoluteFill style={{ fontFamily: FONT }}>
+      <div style={{ position: 'absolute', left: 0, width: W, top: cy - logoSize / 2, display: 'flex', justifyContent: 'center' }}>
+        <Logo size={logoSize} frame={frame - b.logo} />
+      </div>
+      <div
+        data-guard="tagline"
+        style={{
+          position: 'absolute',
+          left: 0,
+          width: W,
+          top: cy + logoSize * 0.95,
+          textAlign: 'center',
+          fontSize: portrait ? 42 : 36,
+          color: C.textMuted,
+          opacity: tag,
+          transform: `translateY(${(1 - tag) * 12}px)`,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {adConfig.scenes.close.tagline}
+      </div>
+      <div
+        data-guard="cta"
+        style={{
+          position: 'absolute',
+          left: W / 2 - btnW / 2,
+          top: btnY,
+          width: btnW,
+          height: btnH,
+          borderRadius: btnH / 2,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 14,
+          fontSize: portrait ? 40 : 31,
+          fontWeight: 500,
+          color: '#0C0D0E',
+          background: done ? `linear-gradient(180deg, #7CCBA4, ${C.successText})` : `linear-gradient(180deg, #E9F5EE, #CFE7DA)`,
+          boxShadow: `0 18px 50px ${C.accent}66, 0 0 0 ${done ? 8 : 0}px ${C.accent}44`,
+          opacity: cta,
+          transform: `translateY(${(1 - cta) * 18}px) scale(${pressed ? 0.95 : 1})`,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+        }}
+      >
+        {adConfig.brand.cta}
+        <svg width={portrait ? 30 : 24} height={portrait ? 30 : 24} viewBox="0 0 24 24" fill="none">
+          <path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5" stroke="#0C0D0E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
+      <div
+        data-guard="cta-sub"
+        style={{
+          position: 'absolute',
+          left: 0,
+          width: W,
+          top: btnY + btnH + (portrait ? 34 : 26),
+          textAlign: 'center',
+          fontSize: portrait ? 32 : 26,
+          color: C.textMuted,
+          opacity: cta,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {adConfig.brand.url} <span style={{ color: C.successText }}>·</span> {adConfig.brand.trialLabel}
+      </div>
+      <Ripple x={tx} y={ty} age={frame - b.click} size={34} />
+      <Cursor x={curX} y={curY} size={portrait ? 46 : 36} opacity={clamp01((frame - b.cursorIn) / 5)} press={frame >= b.click - 1 && frame <= b.click + 3 ? 1 : 0} />
     </AbsoluteFill>
   );
 };

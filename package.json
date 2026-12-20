@@ -7,9 +7,11 @@
     "dev": "remotion studio",
     "sync": "node scripts/sync-narration.mjs",
     "stills": "node scripts/preview-stills.mjs",
-    "render": "npm run sync && remotion render PromptSurfaceAd16x9 out/promptsurface-ad-16x9.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track",
-    "render:vertical": "npm run sync && remotion render PromptSurfaceAd9x16 out/promptsurface-ad-9x16.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track",
-    "typecheck": "tsc --noEmit"
+    "render": "npm run sync && remotion render PromptSurfaceAd16x9 out/promptsurface-ad-16x9.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track && node scripts/master-audio.mjs out/promptsurface-ad-16x9.mp4",
+    "render:vertical": "npm run sync && remotion render PromptSurfaceAd9x16 out/promptsurface-ad-9x16.mp4 --codec=h264 --audio-codec=aac --enforce-audio-track && node scripts/master-audio.mjs out/promptsurface-ad-9x16.mp4",
+    "typecheck": "tsc --noEmit",
+    "record": "node scripts/record-demo.mjs",
+    "sfx": "python3 scripts/make-sfx.py"
   },
   "dependencies": {
     "@remotion/bundler": "^4.0.550",

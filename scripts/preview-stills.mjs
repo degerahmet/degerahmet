@@ -24,25 +24,24 @@ if (dashed.length) {
 }
 
 const manifest = JSON.parse(readFileSync('src/generated/manifest.json', 'utf8'));
-const t = buildTimeline(manifest);
-const sec = (id, share = 0) => t.sentences[id].from + Math.round((t.sentences[id].to - t.sentences[id].from) * share);
 
-// Frames per scene: just after the enter, key story beats, and just before the cut.
-const picks = {};
-for (const s of t.scenes) {
-  const set = new Set([s.from + adConfig.video.enterFrames + 2, s.from + Math.floor(s.duration / 2), s.from + s.duration - 3]);
-  picks[s.key] = set;
+// Frames per scene: just after the enter, the middle, just before the cut, plus story beats.
+function picksFor(t) {
+  const word = (id, i) => t.sentences[id].words[Math.min(i, t.sentences[id].words.length - 1)].from;
+  const end = (id) => t.sentences[id].to;
+  const picks = {};
+  for (const s of t.scenes) picks[s.key] = new Set([s.from + adConfig.video.enterFrames + 2, s.from + Math.floor(s.duration / 2), s.from + s.duration - 3]);
+  const beats = {
+    hook: [end('ask') + 10, end('mention') + 6],
+    brand: [word('brand', 2) + 4],
+    questions: [end('questions')],
+    results: [word('results', 5) + 8, word('results', 9) + 8],
+    agent: [end('agent') + 4],
+    close: [word('name', 0) + 10, end('trial') + 10],
+  };
+  for (const [k, fs] of Object.entries(beats)) fs.forEach((f) => picks[k].add(f));
+  return picks;
 }
-const beats = {
-  competitor: [sec('notYou', 0.6)],
-  kinetic: [sec('everyDay', 0.5), sec('everyDay', 1)],
-  reveal: [sec('shows', 0.15), sec('shows', 0.8)],
-  cite: [sec('cite', 0.6), sec('pick', 0.6), sec('link', 0.8)],
-  agents: [sec('agents', 0.85)],
-  fixes: [sec('fixes', 0.7)],
-  close: [sec('moreEvidence', 0.5), sec('brand', 0.9), sec('trial', 0.5)],
-};
-for (const [k, fs] of Object.entries(beats)) fs.forEach((f) => picks[k].add(f));
 
 console.log('bundling...');
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
@@ -51,6 +50,8 @@ const problems = [];
 
 for (const id of comps) {
   const composition = await selectComposition({ serveUrl, id, puppeteerInstance: browser });
+  const t = buildTimeline(manifest, id.endsWith('9x16'));
+  const picks = picksFor(t);
   const dir = path.resolve('out/stills', id);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
