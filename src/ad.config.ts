@@ -76,6 +76,10 @@ export const adConfig = {
     enterFrames: 9,
     /** Frames the incoming demo scene overlaps the outgoing one (6 to 12). */
     crossFrames: 8,
+    /** Typing in the demo clips plays at this speed (1 = as recorded, about 10 characters a second). */
+    typingRate: 1,
+    /** Waits, scrolls and cursor travel may be sped up to at most this rate to make room. */
+    maxClipRate: 4,
   },
 
   audio: {
@@ -92,7 +96,7 @@ export const adConfig = {
     musicFadeOutSeconds: 1.8,
     /** Interface sounds (made by scripts/make-sfx.py). Skipped if the files are missing. */
     clickSound: 'sfx/click.wav',
-    clickVolume: 0.5,
+    clickVolume: 0.22,
     whooshSound: 'sfx/whoosh.wav',
     whooshVolume: 0.28,
   },
@@ -100,7 +104,7 @@ export const adConfig = {
   captions: {
     enabled: true,
     fadeFrames: 5,
-    holdAfterSentenceSeconds: 0.3,
+    holdAfterSentenceSeconds: 0.7,
     /** Captions appear this much before the first word. */
     leadSeconds: 0.12,
     /** Words not yet spoken are shown at this opacity. */
@@ -110,16 +114,16 @@ export const adConfig = {
   sentences: [
     { id: 'ask', spoken: 'Your buyers ask ChatGPT what to use.', captions: ['Your buyers ask ChatGPT', 'what to use.'], at: 0.45 },
     { id: 'mention', spoken: 'Does it mention you?', captions: ['Does it mention you?'], at: 3.3 },
-    { id: 'findOut', spoken: "Let's find out.", captions: ["Let's find out."], at: 4.3 },
+    { id: 'findOut', spoken: "Let's find out.", captions: ["Let's find out."], at: 4.12 },
     { id: 'brand', spoken: 'Add your brand.', captions: ['Add your brand.'], at: 5.25 },
-    { id: 'questions', spoken: 'Add the questions your buyers actually ask.', captions: ['Add the questions', 'your buyers actually ask.'], at: 8.95 },
-    { id: 'generate', spoken: 'Hit generate.', captions: ['Hit generate.'], at: 13.4 },
-    { id: 'results', spoken: 'In minutes, see who ChatGPT, Claude, Gemini and Perplexity recommend.', captions: ['In minutes, see who', 'ChatGPT, Claude, Gemini', 'and Perplexity recommend.'], at: 15.6 },
-    { id: 'competitors', spoken: 'And which competitors are winning.', captions: ['And which competitors', 'are winning.'], at: 21.55 },
-    { id: 'agent', spoken: 'Send an AI agent to your site, and see exactly where it gets stuck.', captions: ['Send an AI agent to your site,', 'and see exactly', 'where it gets stuck.'], at: 24.45 },
-    { id: 'fixes', spoken: 'Then fix what matters first.', captions: ['Then fix what matters first.'], at: 29.75 },
-    { id: 'name', spoken: 'PromptSurface.', captions: ['PromptSurface.'], at: 33.9 },
-    { id: 'trial', spoken: 'Try it free for fourteen days.', captions: ['Try it free for 14 days.'], at: 34.9 },
+    { id: 'questions', spoken: 'Add the questions your buyers actually ask.', captions: ['Add the questions', 'your buyers actually ask.'], at: 9.85 },
+    { id: 'generate', spoken: 'Hit generate.', captions: ['Hit generate.'], at: 15.1 },
+    { id: 'results', spoken: 'In minutes, see who ChatGPT, Claude, Gemini and Perplexity recommend.', captions: ['In minutes, see who', 'ChatGPT, Claude, Gemini', 'and Perplexity recommend.'], at: 17.2 },
+    { id: 'competitors', spoken: 'And which competitors are winning.', captions: ['And which competitors', 'are winning.'], at: 22.85 },
+    { id: 'agent', spoken: 'Send an AI agent to your site, and see exactly where it gets stuck.', captions: ['Send an AI agent to your site,', 'and see exactly', 'where it gets stuck.'], at: 25.6 },
+    { id: 'fixes', spoken: 'Then fix what matters first.', captions: ['Then fix what matters first.'], at: 31.1 },
+    { id: 'name', spoken: 'PromptSurface.', captions: ['PromptSurface.'], at: 34.8 },
+    { id: 'trial', spoken: 'Try it free for fourteen days.', captions: ['Try it free for 14 days.'], at: 35.8 },
   ] satisfies Sentence[],
 
   scenes: {
@@ -127,7 +131,7 @@ export const adConfig = {
     hook: {
       start: 0,
       /** Typed into a generic AI prompt box. */
-      prompt: 'What is the best tool to track AI visibility?',
+      prompt: 'Best AI visibility tool?',
       placeholder: 'Ask anything',
       engines: ['ChatGPT', 'Claude', 'Gemini', 'Perplexity'],
       /** Big line on "Does it mention you?"; the last word turns emerald. */
@@ -145,21 +149,21 @@ export const adConfig = {
     },
     // "Add the questions your buyers actually ask."
     questions: {
-      start: 8.6,
+      start: 9.4,
       step: 'Add the questions buyers ask',
       url: 'app.promptsurface.com/brands/new',
-      slice: { clip: 'demo-brand', from: 'continue', fromOffset: 2, to: 'confirm', toOffset: 26 } as ClipSlice,
+      slice: { clip: 'demo-brand', from: 'continue', fromOffset: 2, to: 'confirm', toOffset: 20 } as ClipSlice,
     },
     // "Hit generate."
     generate: {
-      start: 12.9,
+      start: 14.7,
       step: 'Generate a report',
       url: 'app.promptsurface.com/dashboard',
       slice: { clip: 'demo-generate', from: 0, to: 'press', toOffset: 44 } as ClipSlice,
     },
     // "In minutes, see who ChatGPT, Claude, Gemini and Perplexity recommend."
     results: {
-      start: 15.3,
+      start: 16.9,
       step: 'See who AI recommends',
       url: 'app.promptsurface.com/dashboard',
       slice: {
@@ -178,14 +182,14 @@ export const adConfig = {
     },
     // "And which competitors are winning."
     competitors: {
-      start: 21.3,
+      start: 22.6,
       step: 'Track competitors',
       url: 'app.promptsurface.com/competitors',
       slice: { clip: 'demo-competitors', from: 0, fromOffset: 8, to: 'table', toOffset: 112 } as ClipSlice,
     },
     // "Send an AI agent to your site, and see exactly where it gets stuck."
     agent: {
-      start: 24.2,
+      start: 25.3,
       step: 'Test with an AI agent',
       url: 'app.promptsurface.com/reports/agent-tasks',
       slice: {
@@ -199,14 +203,14 @@ export const adConfig = {
     },
     // "Then fix what matters first."
     fixes: {
-      start: 29.4,
+      start: 30.8,
       step: 'Fix what matters first',
       url: 'app.promptsurface.com/reports/full?tab=actions',
       slice: { clip: 'demo-fixes', from: 0, fromOffset: 4, to: 'open', toOffset: 56 } as ClipSlice,
     },
     // "PromptSurface. Try it free for fourteen days."
     close: {
-      start: 33.4,
+      start: 34.4,
       tagline: 'See what AI says about your brand.',
     },
   },

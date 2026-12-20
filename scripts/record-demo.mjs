@@ -65,6 +65,7 @@ class Recorder {
     this.clicks = [];
     this.camera = [];
     this.marks = {};
+    this.typing = [];
     const out = path.join(OUT_DIR, `${name}.mp4`);
     this.out = out;
     this.ff = spawn('ffmpeg', [
@@ -152,15 +153,20 @@ class Recorder {
     await this.hold(after);
   }
 
-  async type(text, { fast = false } = {}) {
+  // Types at a readable pace (about 10 characters a second at 1x). The span is logged as
+  // `typing` so the ad plays it at normal speed while it speeds through the waiting parts.
+  async type(text) {
+    const start = this.f;
     let i = 0;
     for (const ch of text) {
       await this.page.keyboard.type(ch);
-      // Deterministic rhythm: mostly one frame a character, a beat on spaces.
-      const n = ch === ' ' ? 2 : fast ? 1 : i % 3 === 2 ? 2 : 1;
+      // Deterministic, slightly uneven rhythm: 3 frames a character, a beat after spaces.
+      const n = ch === ' ' ? 4 : i % 4 === 3 ? 2 : 3;
       await this.hold(n);
       i++;
     }
+    await this.hold(4);
+    this.typing.push([start, this.f]);
   }
 
   async scrollY() {
@@ -206,6 +212,7 @@ class Recorder {
       clicks: this.clicks,
       camera: this.camera,
       marks: this.marks,
+      typing: this.typing,
     };
     writeFileSync(this.out.replace(/\.mp4$/, '.json'), JSON.stringify(meta));
     console.log(`recorded ${path.relative(process.cwd(), this.out)} (${this.f} frames, ${(this.f / FPS).toFixed(1)}s)`);
@@ -311,7 +318,7 @@ async function brand(r) {
   await r.move(own, 12);
   await r.click();
   r.mark('own');
-  await r.type('Which AI visibility tool should a SaaS team use?', { fast: true });
+  await r.type('Best AI visibility tool for SaaS?');
   const add = page.locator('button:text-is("Add")').first();
   await r.move(add, 10);
   await r.click({ after: 10 });
@@ -430,7 +437,7 @@ async function agent(r) {
   await r.move(goal, 14);
   await r.click();
   r.mark('goal');
-  await r.type('Find the free trial and start signing up', { fast: true });
+  await r.type('Find the free trial');
   await r.hold(12);
   // Not started here: the run below is a real one from this account's history.
   const cancel = page.locator('button:text-is("Cancel")').first();

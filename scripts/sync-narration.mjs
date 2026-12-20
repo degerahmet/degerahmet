@@ -54,6 +54,7 @@ for (const name of clipNames) {
     clicks: meta.clicks ?? [],
     camera: meta.camera ?? [],
     marks: meta.marks ?? {},
+    typing: meta.typing ?? [],
   };
 }
 
@@ -63,8 +64,8 @@ const NUMBERS = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6'
 const norm = (w) => { const k = w.toLowerCase().replace(/[^a-z0-9]/g, ''); return NUMBERS[k] ?? k; };
 const spokenWords = (s) => s.spoken.split(/\s+/).filter(Boolean);
 
-function detectSilences(file, duration) {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', `silencedetect=noise=${NOISE}:d=${MIN_SILENCE}`, '-f', 'null', '-'], { encoding: 'utf8' });
+function detectSilences(file, duration, noise = NOISE, minSilence = MIN_SILENCE) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', `silencedetect=noise=${noise}:d=${minSilence}`, '-f', 'null', '-'], { encoding: 'utf8' });
   const silences = [];
   let cur = null;
   for (const line of r.stderr.split('\n')) {
@@ -135,6 +136,19 @@ if (existsSync(narrationFile)) {
   const transcript = transcribe(narrationFile, hash);
   const matched = transcript ? matchWords(transcript) : null;
   if (matched?.ok) {
+    // Whisper tends to end words early (and sometimes start them late). Widen each sentence's
+    // audio to the surrounding silences so no cut clips the last syllable.
+    const silences = detectSilences(narrationFile, duration, '-45dB', 0.1);
+    const ids = sentences.map((s) => s.id);
+    ids.forEach((id, i) => {
+      const s = matched.sentences[id];
+      const prevEnd = i ? matched.sentences[ids[i - 1]].end : 0;
+      const nextStart = i + 1 < ids.length ? matched.sentences[ids[i + 1]].start : duration;
+      const after = silences.find(([a]) => a >= s.end - 0.05);
+      const before = [...silences].reverse().find(([, b]) => b <= s.start + 0.05);
+      s.audioEnd = after && after[0] < nextStart ? after[0] : Math.min(nextStart, s.end + 0.3);
+      s.audioStart = before && before[1] > prevEnd ? Math.min(s.start, before[1]) : s.start;
+    });
     narration = { exists: true, source: 'whisper', duration, hash, transcript, sentences: matched.sentences };
     console.log(`narration: ${duration.toFixed(2)}s, ${transcript.length} words (faster-whisper)`);
   } else {
@@ -144,7 +158,7 @@ if (existsSync(narrationFile)) {
     const sens = {};
     for (const s of sentences) {
       const t = a ? a.sentences[s.id] : { start: 0, end: 0 };
-      sens[s.id] = { start: t.start, end: t.end, words: spreadWords(s, t.start, t.end) };
+      sens[s.id] = { start: t.start, end: t.end, audioStart: t.start, audioEnd: t.end, words: spreadWords(s, t.start, t.end) };
     }
     narration = { exists: Boolean(a), source: 'silencedetect', duration, hash, transcript: null, sentences: sens };
     console.log(`narration: ${duration.toFixed(2)}s, ${segs.length} speech segments (silence detection)`);
@@ -166,7 +180,7 @@ writeFileSync(OUT, JSON.stringify(manifest) + '\n');
 
 for (const s of sentences) {
   const t = narration.sentences[s.id];
-  console.log(t ? `  ${t.start.toFixed(2).padStart(6)}  ${t.end.toFixed(2).padStart(6)}  ${s.spoken}` : `  (estimated)     ${s.spoken}`);
+  console.log(t ? `  ${t.audioStart.toFixed(2).padStart(6)}  ${t.audioEnd.toFixed(2).padStart(6)}  ${s.spoken}` : `  (estimated)     ${s.spoken}`);
 }
 for (const [k, c] of Object.entries(clips)) console.log(`clip ${k.padEnd(22)} ${c.exists ? `${c.duration.toFixed(2)}s ${c.width}x${c.height}, ${Object.keys(c.marks).length} marks` : 'MISSING (placeholder card)'}`);
 console.log(`music: ${audio.music ? 'yes' : 'none (skipped)'}, sfx: ${audio.click && audio.whoosh ? 'yes' : 'missing (skipped)'}`);

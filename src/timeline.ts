@@ -18,13 +18,15 @@ export type ClipMeta = {
   clicks: { f: number; x: number; y: number }[];
   camera: CameraKey[];
   marks: Record<string, number>;
+  /** Clip frame spans where the recorder was typing. */
+  typing?: [number, number][];
 };
 export type Manifest = {
   narration: {
     exists: boolean;
     source: string;
     duration: number | null;
-    sentences: Record<string, { start: number; end: number; words: Word[] }>;
+    sentences: Record<string, { start: number; end: number; audioStart?: number; audioEnd?: number; words: Word[] }>;
   };
   audio: { music: boolean; click: boolean; whoosh: boolean };
   clips: Record<string, ClipMeta | { exists: false }>;
@@ -85,6 +87,46 @@ function localFrameOf(knots: [number, number][], clip: number): number | null {
   return null;
 }
 
+/**
+ * Splits each knot segment so typing plays at `typingRate` (readable) and everything else
+ * (waits, scrolls, cursor travel) speeds up to make room, never faster than `maxRate`.
+ * If there is not enough room, typing speeds up too.
+ */
+function rampTyping(knots: [number, number][], typing: [number, number][], typingRate: number, maxRate: number): [number, number][] {
+  if (!typing.length) return knots;
+  const out: [number, number][] = [knots[0]];
+  for (let i = 0; i < knots.length - 1; i++) {
+    const [x0, y0] = knots[i];
+    const [x1, y1] = knots[i + 1];
+    // Boundaries of typing spans inside this segment, as alternating [from, to, isTyping] pieces.
+    const cuts = [y0, ...typing.flat().filter((y) => y > y0 && y < y1), y1].sort((a, b) => a - b);
+    const pieces = cuts.slice(0, -1).map((a, k) => {
+      const b = cuts[k + 1];
+      const mid = (a + b) / 2;
+      return { a, b, typing: typing.some(([p, q]) => mid > p && mid < q) };
+    });
+    const T = pieces.filter((p) => p.typing).reduce((n, p) => n + p.b - p.a, 0);
+    const O = y1 - y0 - T;
+    const span = x1 - x0;
+    let wt = 1 / typingRate; // video frames per clip frame while typing
+    let wo = O > 0 ? (span - T * wt) / O : 0;
+    if (O > 0 && wo < 1 / maxRate) {
+      wo = 1 / maxRate;
+      wt = (span - O * wo) / T;
+    }
+    if (T === 0 || wt <= 0 || (O > 0 && wo > wt)) {
+      out.push([x1, y1]); // nothing to ramp, or plenty of time anyway
+      continue;
+    }
+    let x = x0;
+    for (const p of pieces) {
+      x += (p.b - p.a) * (p.typing ? wt : wo);
+      out.push([p === pieces[pieces.length - 1] ? x1 : x, p.b]);
+    }
+  }
+  return out;
+}
+
 export function buildTimeline(manifest: Manifest, portrait: boolean, config: AdConfig = adConfig): Timeline {
   const fps = config.video.fps;
   const f = (s: number) => Math.round(s * fps);
@@ -111,14 +153,19 @@ export function buildTimeline(manifest: Manifest, portrait: boolean, config: AdC
     let file: SentenceSpan['file'] = null;
     let audioFrom = f(s.at);
     if (det) {
-      const prevEnd = fileSens[i - 1]?.end ?? 0;
-      const nextStart = fileSens[i + 1]?.start ?? manifest.narration.duration ?? det.end + 1;
-      const fs = Math.max((prevEnd + det.start) / 2, det.start - a.padBeforeSeconds, 0);
-      const fe = Math.min((det.end + nextStart) / 2, det.end + a.padAfterSeconds);
+      // Cut at the detected speech edges (silence-refined) plus a little room, never into a neighbour.
+      const aStart = det.audioStart ?? det.start;
+      const aEnd = det.audioEnd ?? det.end;
+      const prevEnd = fileSens[i - 1]?.audioEnd ?? fileSens[i - 1]?.end ?? 0;
+      const nextStart = fileSens[i + 1]?.audioStart ?? fileSens[i + 1]?.start ?? manifest.narration.duration ?? aEnd + 1;
+      const fs = Math.max((prevEnd + aStart) / 2, aStart - a.padBeforeSeconds, 0);
+      const fe = Math.min((aEnd + nextStart) / 2, aEnd + a.padAfterSeconds);
       file = { start: fs, end: fe };
       audioFrom = f(s.at - (det.start - fs));
     }
-    sentences[s.id] = { id: s.id, from: wordSpans[0].from, to: wordSpans[wordSpans.length - 1].to, words: wordSpans, file, audioFrom };
+    // The sentence lasts until its audio really ends (whisper word ends run early).
+    const end = det ? Math.max(wordSpans[wordSpans.length - 1].to, f(s.at + (det.audioEnd ?? det.end) - start)) : wordSpans[wordSpans.length - 1].to;
+    sentences[s.id] = { id: s.id, from: wordSpans[0].from, to: end, words: wordSpans, file, audioFrom };
   });
 
   const lastEnd = Math.max(...Object.values(sentences).map((s) => s.to));
@@ -191,11 +238,12 @@ export function buildTimeline(manifest: Manifest, portrait: boolean, config: AdC
       if (local > px + 2 && local < scene.duration - 2 && mark > py && mark < to) knots.push([local, mark]);
     }
     knots.push([scene.duration, to]);
+    const ramped = rampTyping(knots, meta?.typing ?? [], config.video.typingRate, config.video.maxClipRate);
     const clicks = (meta?.clicks ?? []).flatMap((c) => {
-      const local = localFrameOf(knots, c.f);
+      const local = localFrameOf(ramped, c.f);
       return local === null ? [] : [{ frame: scene.from + Math.round(local), x: c.x, y: c.y }];
     });
-    demo[key] = { clip, meta, knots, clicks };
+    demo[key] = { clip, meta, knots: ramped, clicks };
   }
 
   return {

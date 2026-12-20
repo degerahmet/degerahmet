@@ -7,8 +7,9 @@ export function hookBeats(t: Timeline) {
   const ask = t.sentences.ask;
   const mention = t.sentences.mention;
   const findOut = t.sentences.findOut;
-  const typeFrom = ask.from + 4;
-  const typeTo = Math.max(typeFrom + 10, ask.to - 6);
+  // Typing starts just before the voice and runs at a readable pace.
+  const typeFrom = Math.max(2, ask.from - 6);
+  const typeTo = Math.max(typeFrom + 10, ask.to - 10);
   const send = ask.to + 4;
   return { typeFrom, typeTo, send, cursorIn: ask.from + 8, mention, findOut, exit: findOut.words[1]?.from ?? findOut.from };
 }
