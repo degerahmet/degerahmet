@@ -105,14 +105,14 @@ Appointment booking platform with separate member, provider and admin workflows.
 <!-- RECENT_PRS:START -->
 | Repository | Pull request | Status | Opened |
 |---|---|---|---|
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Agent foundation: guarded toolbox, conversation tables, new studio tools](https://github.com/degerahmet/Mixsmith/pull/5) | 🟣 Merged | Dec 22, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Claude/project thread czntja](https://github.com/degerahmet/Mixsmith/pull/4) | 🟣 Merged | Dec 22, 2026 |
 | [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [chore: version packages](https://github.com/promptsurface/sdk-mcp/pull/8) | 🟣 Merged | Dec 17, 2026 |
 | [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [chore: version packages](https://github.com/promptsurface/sdk-express/pull/11) | 🟣 Merged | Dec 17, 2026 |
 | [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [chore: version packages](https://github.com/promptsurface/sdk-node/pull/9) | 🟣 Merged | Dec 17, 2026 |
 | [promptsurface/sdk-core](https://github.com/promptsurface/sdk-core) | [chore: version packages](https://github.com/promptsurface/sdk-core/pull/12) | 🟣 Merged | Dec 17, 2026 |
 | [promptsurface/sdk-core](https://github.com/promptsurface/sdk-core) | [ci: grant release workflow write access for the version PR](https://github.com/promptsurface/sdk-core/pull/11) | 🟣 Merged | Dec 17, 2026 |
 | [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [feat!: rename to @promptsurface/express](https://github.com/promptsurface/sdk-express/pull/10) | 🟣 Merged | Dec 17, 2026 |
-| [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [feat!: rename to @promptsurface/mcp](https://github.com/promptsurface/sdk-mcp/pull/7) | 🟣 Merged | Dec 17, 2026 |
-| [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [feat!: rename to @promptsurface/node](https://github.com/promptsurface/sdk-node/pull/8) | 🟣 Merged | Dec 17, 2026 |
 <!-- RECENT_PRS:END -->
 
 #### Commits
@@ -120,12 +120,12 @@ Appointment booking platform with separate member, provider and admin workflows.
 <!-- RECENT_COMMITS:START -->
 | Repository | Commit | Date |
 |---|---|---|
-| [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [`dc3f76d`](https://github.com/promptsurface/sdk-express/commit/dc3f76dd6ef204f5a703444d488ef75c685d366b) chore: version packages (#11) | Dec 17, 2026 |
-| [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [`3e0d88e`](https://github.com/promptsurface/sdk-mcp/commit/3e0d88ed72c415504b0ecbf58f4609b3c4830427) chore: version packages (#8) | Dec 17, 2026 |
-| [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [`44ba9be`](https://github.com/promptsurface/sdk-express/commit/44ba9be4fdd1433a0ad8416e9b19475495742b41) feat!: rename to @promptsurface/express (#10) | Dec 17, 2026 |
-| [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [`3f3a3c3`](https://github.com/promptsurface/sdk-mcp/commit/3f3a3c3ca3f789eeda270672bde99ca95aa204aa) feat!: rename to @promptsurface/mcp (#7) | Dec 17, 2026 |
-| [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [`0ff909b`](https://github.com/promptsurface/sdk-node/commit/0ff909bc49ae5fdca51fcd24c8bd54c3544ebe52) chore: version packages (#9) | Dec 17, 2026 |
-| [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [`1aa4825`](https://github.com/promptsurface/sdk-node/commit/1aa482541b29b1b681275b6dbb793f0ebe3dec7b) feat!: rename to @promptsurface/node (#8) | Dec 17, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`3a8e91b`](https://github.com/degerahmet/Mixsmith/commit/3a8e91be6e5b89b0011c6d6b4934b64590b0acae) ci: fix the invalid workflow so checks run | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`75cc8aa`](https://github.com/degerahmet/Mixsmith/commit/75cc8aac6fc2020c67132e46c0e632019ad75b24) feat(agent): guarded toolbox, conversation tables, and new studio too… | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`8496c47`](https://github.com/degerahmet/Mixsmith/commit/8496c47cb5dea381a596a2c24d26fe1520ca3370) feat: implement intent detection and audio engineering skills with de… | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`7bab5ce`](https://github.com/degerahmet/Mixsmith/commit/7bab5ce65b968fc90b0e78cca4e95a1b5141eba7) feat: add audio engine, studio UI, MCP tools, and AI assistant provid… | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`4134492`](https://github.com/degerahmet/Mixsmith/commit/4134492c482bc2f7acc88862ebec7957a1141b97) Add global styles for studio layout, toolbar, and components | Dec 22, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`64f3695`](https://github.com/degerahmet/Mixsmith/commit/64f36958c8defb477c9685c922571a49d9c6513e) feat: add project management features with project row and settings f… | Dec 22, 2026 |
 <!-- RECENT_COMMITS:END -->
 
 ## ✍️ Latest writing
