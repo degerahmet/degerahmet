@@ -105,14 +105,14 @@ Appointment booking platform with separate member, provider and admin workflows.
 <!-- RECENT_PRS:START -->
 | Repository | Pull request | Status | Opened |
 |---|---|---|---|
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Agent foundation: guarded toolbox, conversation tables, new studio tools](https://github.com/degerahmet/Mixsmith/pull/5) | 🟣 Merged | Dec 22, 2026 |
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Claude/project thread czntja](https://github.com/degerahmet/Mixsmith/pull/4) | 🟣 Merged | Dec 22, 2026 |
-| [promptsurface/sdk-mcp](https://github.com/promptsurface/sdk-mcp) | [chore: version packages](https://github.com/promptsurface/sdk-mcp/pull/8) | 🟣 Merged | Dec 17, 2026 |
-| [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [chore: version packages](https://github.com/promptsurface/sdk-express/pull/11) | 🟣 Merged | Dec 17, 2026 |
-| [promptsurface/sdk-node](https://github.com/promptsurface/sdk-node) | [chore: version packages](https://github.com/promptsurface/sdk-node/pull/9) | 🟣 Merged | Dec 17, 2026 |
-| [promptsurface/sdk-core](https://github.com/promptsurface/sdk-core) | [chore: version packages](https://github.com/promptsurface/sdk-core/pull/12) | 🟣 Merged | Dec 17, 2026 |
-| [promptsurface/sdk-core](https://github.com/promptsurface/sdk-core) | [ci: grant release workflow write access for the version PR](https://github.com/promptsurface/sdk-core/pull/11) | 🟣 Merged | Dec 17, 2026 |
-| [promptsurface/sdk-express](https://github.com/promptsurface/sdk-express) | [feat!: rename to @promptsurface/express](https://github.com/promptsurface/sdk-express/pull/10) | 🟣 Merged | Dec 17, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Level automation by song section](https://github.com/degerahmet/Mixsmith/pull/16) | 🟣 Merged | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Estimate tempo, key, and song sections](https://github.com/degerahmet/Mixsmith/pull/15) | 🟣 Merged | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat(mixer): buses and sends](https://github.com/degerahmet/Mixsmith/pull/14) | 🟣 Merged | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat: optional local vocal separation](https://github.com/degerahmet/Mixsmith/pull/13) | 🟣 Merged | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat(audio): multiband compressor and sidechain ducking](https://github.com/degerahmet/Mixsmith/pull/12) | 🟣 Merged | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat(audio): de-esser, gate, delay, chorus, and a stereo width tool](https://github.com/degerahmet/Mixsmith/pull/11) | 🟣 Merged | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat(assistant): ten specialist skills, and skills and guardrails in the README](https://github.com/degerahmet/Mixsmith/pull/10) | 🟣 Merged | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat(assistant): show token usage in the chat](https://github.com/degerahmet/Mixsmith/pull/9) | 🟣 Merged | Dec 23, 2026 |
 <!-- RECENT_PRS:END -->
 
 #### Commits
@@ -120,12 +120,12 @@ Appointment booking platform with separate member, provider and admin workflows.
 <!-- RECENT_COMMITS:START -->
 | Repository | Commit | Date |
 |---|---|---|
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`3a8e91b`](https://github.com/degerahmet/Mixsmith/commit/3a8e91be6e5b89b0011c6d6b4934b64590b0acae) ci: fix the invalid workflow so checks run | Dec 23, 2026 |
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`75cc8aa`](https://github.com/degerahmet/Mixsmith/commit/75cc8aac6fc2020c67132e46c0e632019ad75b24) feat(agent): guarded toolbox, conversation tables, and new studio too… | Dec 23, 2026 |
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`8496c47`](https://github.com/degerahmet/Mixsmith/commit/8496c47cb5dea381a596a2c24d26fe1520ca3370) feat: implement intent detection and audio engineering skills with de… | Dec 23, 2026 |
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`7bab5ce`](https://github.com/degerahmet/Mixsmith/commit/7bab5ce65b968fc90b0e78cca4e95a1b5141eba7) feat: add audio engine, studio UI, MCP tools, and AI assistant provid… | Dec 23, 2026 |
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`4134492`](https://github.com/degerahmet/Mixsmith/commit/4134492c482bc2f7acc88862ebec7957a1141b97) Add global styles for studio layout, toolbar, and components | Dec 22, 2026 |
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`64f3695`](https://github.com/degerahmet/Mixsmith/commit/64f36958c8defb477c9685c922571a49d9c6513e) feat: add project management features with project row and settings f… | Dec 22, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`db99568`](https://github.com/degerahmet/Mixsmith/commit/db9956847a6e4df7f0f4f7b5b39cda3b760f4c12) fix(mastering): keep targets set by hand, and offer changes only when… | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`0ec7f1a`](https://github.com/degerahmet/Mixsmith/commit/0ec7f1a03bd6bbcd1c26a3f97f55300354b8e50c) docs(mastering): engine, profiles, references, DSP, tools, export, ev… | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`c6313a8`](https://github.com/degerahmet/Mixsmith/commit/c6313a871de56c34fc2e64c9c30718b4487a8574) test(mastering): workspace tests, readable reports, and a playhead th… | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`66c7fe7`](https://github.com/degerahmet/Mixsmith/commit/66c7fe7a6f789925e0619bd817e97398bab4d08b) feat(assistant): live runs, before/after review, and agent documentat… | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`dc3bc59`](https://github.com/degerahmet/Mixsmith/commit/dc3bc59d04729a5c39b2921ee0324f344365a2c6) feat(mastering): mastering workspace with loudness-matched comparison… | Dec 23, 2026 |
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [`0dcbfad`](https://github.com/degerahmet/Mixsmith/commit/0dcbfad42e73050f851a54a14ca850d564b6cf52) feat(mastering): peak and correlation over time, per-effect reset | Dec 23, 2026 |
 <!-- RECENT_COMMITS:END -->
 
 ## ✍️ Latest writing
