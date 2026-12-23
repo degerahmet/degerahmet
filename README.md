@@ -105,6 +105,7 @@ Appointment booking platform with separate member, provider and admin workflows.
 <!-- RECENT_PRS:START -->
 | Repository | Pull request | Status | Opened |
 |---|---|---|---|
+| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Add desktop packages for macOS and Windows](https://github.com/degerahmet/Mixsmith/pull/20) | 🟣 Merged | Dec 23, 2026 |
 | [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Beginner README and one-command full installation](https://github.com/degerahmet/Mixsmith/pull/19) | 🟣 Merged | Dec 23, 2026 |
 | [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat: vocal separation with Docker, and a README guide](https://github.com/degerahmet/Mixsmith/pull/18) | 🟣 Merged | Dec 23, 2026 |
 | [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [docs: add app screenshots to the README](https://github.com/degerahmet/Mixsmith/pull/17) | 🟣 Merged | Dec 23, 2026 |
@@ -112,7 +113,6 @@ Appointment booking platform with separate member, provider and admin workflows.
 | [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [Estimate tempo, key, and song sections](https://github.com/degerahmet/Mixsmith/pull/15) | 🟣 Merged | Dec 23, 2026 |
 | [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat(mixer): buses and sends](https://github.com/degerahmet/Mixsmith/pull/14) | 🟣 Merged | Dec 23, 2026 |
 | [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat: optional local vocal separation](https://github.com/degerahmet/Mixsmith/pull/13) | 🟣 Merged | Dec 23, 2026 |
-| [degerahmet/Mixsmith](https://github.com/degerahmet/Mixsmith) | [feat(audio): multiband compressor and sidechain ducking](https://github.com/degerahmet/Mixsmith/pull/12) | 🟣 Merged | Dec 23, 2026 |
 <!-- RECENT_PRS:END -->
 
 #### Commits
